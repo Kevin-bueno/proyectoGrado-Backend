@@ -20,13 +20,13 @@ const GuardarDocumentos = async (req, res) => {
       return res.status(400).json({ error: "No se recibió ningún archivo PDF" });
     }
 
-    
+
     const documentosDir = path.join(__dirname, '../documentos');
     if (!fs.existsSync(documentosDir)) {
       fs.mkdirSync(documentosDir, { recursive: true });
     }
 
-    
+
     const destinoPath = path.join(documentosDir, req.file.originalname);
 
     fs.renameSync(localPath, destinoPath);
@@ -51,8 +51,30 @@ const GuardarDocumentos = async (req, res) => {
     res.status(500).json({ message: "Error al guardar el documento", error: error.message });
   }
 };
+const DescargarDocumento = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const documento = await Documentos.findByPk(id);
+    if (!documento) {
+      return res.status(404).json({ error: 'Documento no encontrado' });
+    }
+    const filePath = documento.RutaArchivoNube;
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'Archivo no encontrado en el servidor' });
+    }
+    res.download(filePath, documento.NombreDocumento + '.pdf', (err) => {
+      if (err) {
+        console.error('Error al descargar el archivo:', err);
+        res.status(500).json({ error: 'Error al descargar el archivo' });
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Error al descargar el documento' });
+  }
+}
 
 module.exports = {
   ListarDocumentos,
-  GuardarDocumentos
+  GuardarDocumentos,
+  DescargarDocumento
 }

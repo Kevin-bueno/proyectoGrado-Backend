@@ -32,6 +32,7 @@ const loggin = async (req, res) => {
             version: "v1"
         });
 
+        const redirec = '/dashboardAdmin';
         res.json({
             message: 'Login exitoso',
             status: 'success',
@@ -40,8 +41,11 @@ const loggin = async (req, res) => {
             user: {
                 id: usuario.id,
                 username: usuario.NombreUsuario
-            }
+            },
+            redirec
         });
+
+
 
     } catch (error) {
         console.error('Error en login:', error);
@@ -51,6 +55,15 @@ const loggin = async (req, res) => {
         });
     }
 }
+const logout = async (req, res) => {
+   const redirec = '/';
+    res.json({
+        message: 'Cierre de sesion exitoso',
+        status: 'success'
+    }, redirec);
+    
+}
+
 module.exports = {
-    loggin
+    loggin,logout
 }
